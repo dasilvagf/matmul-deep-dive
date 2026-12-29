@@ -1,4 +1,4 @@
-#include "..\..\include\cuda\kernels.cuh"
+#include "cuda/kernels.cuh"
 
 constexpr uint32_t TensorSize_k = 32u;
 

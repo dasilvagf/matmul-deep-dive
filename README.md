@@ -127,17 +127,50 @@ Results are added as each blog post is published, always with the measured clock
 - ROCm / HIP (for AMD targets, Linux)
 - A C++20 compiler
 
+The CMake build currently covers the CUDA kernels, as a single executable, `matmul_cuda`.
+
+**Windows (Visual Studio)**
+
+```bash
+cmake -B build
+cmake --build build --config Release
+./build/Release/matmul_cuda.exe tiled 0
+```
+
+**Linux (Makefiles or Ninja)**, not tested yet
+
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
+./build/matmul_cuda tiled 0
 ```
 
-**Test data** is generated locally, not stored in the repository:
+**Usage:** `matmul_cuda <kernel> <test>`
+
+| `<kernel>` | Description | Precision |
+|------------|-------------|-----------|
+| `naive` (default) | Direct global memory access | FP32 |
+| `tiled` | Tiles cached in shared memory | FP32 |
+| `tensor` | Tensor Cores through WMMA | FP16 inputs, FP32 accumulate |
+
+| `<test>` | Test | Matrix size |
+|----------|------|-------------|
+| `0` | Smoke | 2048² |
+| `1` (default) | Benchmark | 8192² |
+| `2` | Stress | 16384² |
+| `3` | Massive | 24576² |
+
+Each run validates the result against a CPU reference on randomly sampled elements plus the last row and column, then prints the GPU time. An unknown kernel or an invalid test prints the usage and exits with code 1.
+
+**Target GPU:** the default is Turing (`sm_75`). For another architecture, set it when configuring, e.g. Hopper:
 
 ```bash
-# example, see tools/ for the actual script
-python tools/generate_matrices.py --out data/
+cmake -B build -DCMAKE_CUDA_ARCHITECTURES=90
 ```
+
+The build prints registers, spills and shared memory per kernel (`--resource-usage`), and embeds line info so Nsight Compute can map SASS back to the source (`-lineinfo`).
+
+**Test data** is generated at startup, outside the timed region: uniform values in [0, 1) from a fixed seed (`MatrixSeed_k` in `src/cuda/main.cu`), so repeated runs use the same matrices. No data files are needed.
 
 **Profiling:** Nsight Compute / Nsight Systems on NVIDIA, rocprof / Omniperf / RGP on AMD.
 
@@ -150,7 +183,7 @@ include/   shared headers (timing, validation, CPU utilities)
 src/cpu/   CPU kernels
 src/cuda/  NVIDIA kernels
 src/hip/   AMD kernels
-tools/     data generation, benchmarking and plotting scripts
+tools/     benchmarking and plotting scripts
 docs/      hardware sheet, methodology notes, roofline data
 ```
 

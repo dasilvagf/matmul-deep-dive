@@ -1,4 +1,4 @@
-#include "..\..\include\cuda\kernels.cuh"
+#include "cuda/kernels.cuh"
 
 #include <cuda_runtime.h>
 #include <mma.h>

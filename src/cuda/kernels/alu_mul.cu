@@ -1,4 +1,4 @@
-#include "..\..\include\cuda\kernels.cuh"
+#include "cuda/kernels.cuh"
 
 __global__ void naive_mul(const float* A, const float* B, float* C, int N)
 {
@@ -18,7 +18,7 @@ __global__ void naive_mul(const float* A, const float* B, float* C, int N)
 									Actual math
 	*/
 
-	// Check boundaries (in case the matrix dimmension is not a multiple of 32)
+	// Check boundaries (in case the matrix dimension is not a multiple of 32)
 	if (i < N && j < N)
 	{
 		float acc = 0.0f;
@@ -96,7 +96,7 @@ __global__ void tiled_mul(const float* A, const float* B, float* C, int N)
 		__syncthreads();
 	}
 
-	// Check boundaries (in case the matrix dimmension is not a multiple of 32)
+	// Check boundaries (in case the matrix dimension is not a multiple of 32)
 	if (i < N && j < N)
 	{
 		C[i * N + j] = acc;
